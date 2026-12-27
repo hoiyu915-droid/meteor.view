@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+<title>金色沙丘</title>
+<g data-name="天空"><rect x="0" y="0" width="960" height="640" fill="#f8d69a"/></g>
+<g data-name="落日"><circle cx="679.0" cy="179.0" r="133" fill="#ec6235"/></g>
+<g data-name="風沙"><path d="M0 323Q178 272 391 345Q722 416 960 260V640H0Z" fill="#f1b65b"/><path d="M0 394Q287 483 574 350Q779 238 960 326V640H0Z" fill="#da8147"/><path d="M0 238Q223 214 513 428T960 452V640H0Z" fill="#fecc72"/><path d="M0 238Q251 278 295 419Q327 493 837 640H0Z" fill="#cb5c38"/><path d="M0 582Q558 699 960 348V640H0Z" fill="#873a35"/></g>
+<g data-name="仙人掌"><path d="M201 502V278M201 416Q136 411 136 369V342M201 383Q260 383 260 331V309" fill="none" stroke="#3d4540" stroke-width="32" stroke-linecap="round"/><path d="M0 488Q282 442 588 640H0Z" fill="#41393b"/></g>
+</svg>

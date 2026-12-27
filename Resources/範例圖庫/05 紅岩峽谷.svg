@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+<title>紅岩峽谷</title>
+<g data-name="天空"><rect x="0" y="0" width="960" height="640" fill="#f6ba95"/></g>
+<g data-name="陽光"><circle cx="469.0" cy="240.0" r="139" fill="#fff1c1"/></g>
+<g data-name="岩石"><path d="M0 155H137L164 270H224L267 424H674L721 213H802L834 96H960V640H0Z" fill="#cb6250"/><path d="M0 0H94L106 174H137L169 339L296 409L357 472H0ZM960 10H894L867 240L830 243L815 348L625 466H960Z" fill="#9c4241"/><path d="M0 218L126 411L386 488H653L921 348L960 444V640H0Z" fill="#663447"/></g>
+<g data-name="河谷"><path d="M0 640L448 486Q561 450 405 424Q532 419 552 445Q590 469 532 494L778 640Z" fill="#3d979e"/><path d="M334 640L476 529Q522 490 526 452Q587 485 559 502L711 640Z" fill="#236773"/><path d="M413 558L469 525M460 556L483 539M319 596L387 560" fill="none" stroke="#ffe3ab" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

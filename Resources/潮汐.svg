@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1600" height="1100" viewBox="0 0 1600 1100">
+ <title>潮汐 · Meteor View</title>
+ <g id="Sky" inkscape:groupmode="layer" inkscape:label="天色">
+  <rect width="1600" height="1100" fill="#ffefce"/>
+  <path fill="#ffe3bc" d="M0 311 C411 202 793 408 1600 265V850H0Z"/>
+  <path fill="#ffd5a7" d="M0 431 Q788 340 1600 410V800H0Z"/>
+ </g>
+ <g id="Sun" data-name="夕陽">
+  <circle cx="1088" cy="387" r="201" fill="#fa693d"/>
+  <path fill="#ff8952" d="M888 403 A201 201 0 0 0 1288 403Z"/>
+  <path stroke="#ffd4a8" stroke-width="9" d="M914 491H1262M901 460H1275M947 536H1229"/>
+  <path fill="none" stroke="#fff1cc" stroke-width="9" stroke-linecap="round" d="M1213 307H1422M1286 281H1509M799 384H995"/>
+ </g>
+ <g id="Mountains" inkscape:label="山嶺">
+  <g id="Ridge" data-name="遠山">
+   <path fill="#eea47d" d="M0 285 Q159 257 293 362 T561 436 C737 315 841 478 956 501 S1161 520 1303 398 Q1439 282 1600 338V841H0Z"/>
+   <path fill="#ca7962" d="M0 303 Q117 286 301 417 Q380 447 471 403 Q516 379 573 412 Q732 536 885 542 Q1055 577 1248 467 Q1448 370 1600 419V892H0Z"/>
+  </g>
+  <g id="Cliff" data-name="海岬">
+   <path fill="#1d6970" d="M0 252 C277 292 229 375 342 399 Q453 421 553 512 C607 562 730 533 910 628 L0 727Z"/>
+   <path fill="#104957" d="M0 388 Q84 365 151 421 C247 505 333 462 421 549 Q491 611 736 622 L811 699H0Z"/>
+   <path fill="#247278" d="M1600 438 Q1475 403 1391 478 L1329 526 C1234 537 1241 584 1041 606 L933 665H1600Z"/>
+   <path fill="#154d5a" d="M1600 486 C1517 438 1410 541 1361 559 Q1253 599 1185 605 L1119 655H1600Z"/>
+  </g>
+ </g>
+ <g id="Water" inkscape:label="海面">
+  <rect x="0" y="621" width="1600" height="479" fill="#46a4a1"/>
+  <path fill="#6dbbb0" d="M0 625H1600V663L1179 653L1276 682L718 671L520 714L0 685Z"/>
+  <path fill="#ffdfac" d="M719 621H1402L1146 638L1231 647L1009 659L1211 673L927 684L1102 686L966 704L854 690L908 673L791 664L937 650Z"/>
+  <path d="M0 657 Q217 625 454 699 T946 730 Q1280 678 1600 711V1100H0Z" fill="#197e86"/>
+  <path d="M0 756 C252 816 428 670 821 787 S1258 820 1600 752V1100H0Z" fill="#115e70"/>
+  <path d="M0 844 Q455 725 814 870 C1139 987 1270 856 1600 804V1100H0Z" fill="#0a414f"/>
+  <path d="M0 966 C314 851 413 989 707 949 S1174 919 1600 1001V1100H0Z" fill="#092f40"/>
+  <g id="Ripples" data-name="浪紋" fill="none" stroke-linecap="round">
+   <path stroke="#98d6c6" stroke-width="6" d="M0 687Q191 658 358 706M403 721Q484 739 581 744M1278 712Q1425 681 1600 692M156 770Q312 725 508 746"/>
+   <path stroke="#70c7bc" stroke-width="5" d="M780 759C952 794 1013 827 1110 819M1194 813Q1346 796 1448 767M104 876C267 809 402 829 527 869M604 887Q686 899 761 902M1385 954Q1516 957 1600 1000"/>
+   <path stroke="#e6d5a3" stroke-width="6" d="M846 705H1018M894 722H1079M832 741L969 754M997 760L1088 758M918 773L998 788"/>
+   <path stroke="#4ea6a6" stroke-width="6" d="M0 992Q148 930 342 962M901 987Q1176 968 1403 1029M718 1043L876 1030"/>
+  </g>
+ </g>
+ <g id="Boat" inkscape:label="帆船" transform="translate(630 604)">
+  <path fill="#092f40" d="M-14 86L175 86L145 117H24Z"/>
+  <path fill="#db6047" d="M5 96H163L147 113H22Z"/>
+  <path d="M75 82V-102" stroke="#0a414f" stroke-width="6"/>
+  <path fill="#fff6d7" d="M66 73H-9Q52 1 66-78ZM84-100Q175-7 159 73H84Z"/>
+  <path fill="#ffc891" d="M84-100Q164-22 159 73H84Q160 33 84-100Z"/>
+  <path fill="#f76037" d="M74-109V-77L10-92Z"/>
+  <path d="M-30 123H179M-2 137H116" fill="none" stroke="#98d6c6" stroke-linecap="round" stroke-width="5"/>
+ </g>
+ <g id="Birds" data-name="飛鳥" fill="none" stroke="#123e4a" stroke-width="7" stroke-linecap="round">
+  <path d="M518 232Q557 219 583 245Q593 209 641 196M661 285Q691 274 714 292Q721 271 753 260M735 145Q758 139 777 152Q789 131 814 129"/>
+ </g>
+ <g id="Guide" data-name="構圖參考線" style="display:none" stroke="#ffffff" stroke-width="3" fill="none">
+  <path d="M533.33 0V1100M1066.67 0V1100M0 366.67H1600M0 733.33H1600"/>
+ </g>
+</svg>

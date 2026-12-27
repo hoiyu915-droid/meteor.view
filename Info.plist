@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.meteor.MeteorView</string>
+<key>CFBundleName</key><string>Meteor View</string>
+<key>CFBundleDisplayName</key><string>Meteor View</string>
+<key>CFBundleExecutable</key><string>MeteorView</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleDevelopmentRegion</key><string>zh-Hant</string>
+<key>CFBundleLocalizations</key><array><string>zh-Hant</string><string>zh-HK</string><string>zh-TW</string></array>
+<key>CFBundleShortVersionString</key><string>1.3.0</string>
+<key>CFBundleVersion</key><string>130</string>
+<key>CFBundleIconFile</key><string>MeteorView.icns</string>
+<key>LSMinimumSystemVersion</key><string>12.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+<key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>
+<key>CFBundleDocumentTypes</key>
+<array>
+<dict>
+<key>CFBundleTypeName</key><string>SVG 向量圖</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>public.svg-image</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>Photoshop 文件</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.adobe.photoshop-image</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>PDF 文件</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.adobe.pdf</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>圖片</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array>
+<string>public.png</string><string>public.jpeg</string><string>public.heic</string><string>public.heif</string>
+<string>public.tiff</string><string>public.avif</string><string>org.webmproject.webp</string>
+<string>com.compuserve.gif</string><string>com.microsoft.bmp</string>
+</array>
+</dict>
+</array>
+</dict></plist>
