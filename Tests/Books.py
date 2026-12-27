@@ -96,6 +96,26 @@ def epub(path, encrypted=False, invalid=False):
 epub(root / '海岸來信.epub')
 epub(other / 'locked.epub', encrypted=True)
 epub(other / 'missing.epub', invalid=True)
+
+# Only the NCX supplies the chapter names. Its links use a different base
+# directory from the OPF, while the spine reverses the order of the manifest.
+with zipfile.ZipFile(other / 'classic.epub', 'w') as z:
+    z.writestr('mimetype', 'application/epub+zip')
+    z.writestr('META-INF/container.xml', container)
+    z.writestr('OPS/book.opf',
+               '<package version="2.0" xmlns="http://www.idpf.org/2007/opf"><manifest>'
+               '<item id="toc" href="Guide/toc.ncx" media-type="application/x-dtbncx+xml"/>'
+               '<item id="b" href="Text/b.xhtml" media-type="application/xhtml+xml"/>'
+               '<item id="a" href="Text/a.xhtml" media-type="application/xhtml+xml"/>'
+               '</manifest><spine toc="toc"><itemref idref="a"/><itemref idref="b"/></spine></package>')
+    z.writestr('OPS/Guide/toc.ncx',
+               '<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap>'
+               '<navPoint><navLabel><text>靠岸</text></navLabel><content src="../Text/a.xhtml#start"/></navPoint>'
+               '<navPoint><navLabel><text>遠行</text></navLabel><content src="../Text/b.xhtml"/></navPoint>'
+               '</navMap></ncx>')
+    z.writestr('OPS/Text/a.xhtml', xhtml.format('A', '<p id="start">船到了。</p>'))
+    z.writestr('OPS/Text/b.xhtml', xhtml.format('B', '<p>我們走吧。</p>'))
+
 text = '\n'.join(captions[i] + '\n' + '\n'.join(paragraphs) for i in range(7))
 (root / '遠方的渡輪.txt').write_text(text, encoding='utf-8')
 (other / 'Big5.txt').write_bytes('第一章 春天\n第一封信\n第二章 秋天\n回家'.encode('big5'))
@@ -195,6 +215,10 @@ for p in sorted(root.iterdir()):
         assert thumb.startswith(b'\x89PNG')
         print('PASS', p.suffix, info['pages'], 'pages', len(chapters), 'sections, image output and thumbnail', flush=True)
 
+with Worker(other / 'classic.epub') as worker:
+    assert worker.info['book']['chapters'] == [{'name': '靠岸', 'page': 1}, {'name': '遠行', 'page': 2}]
+    assert worker.draw(1) != worker.draw(2)
+print('PASS EPUB 2 NCX labels, relative references and spine order')
 for name, n in [('Big5.txt', 2), ('unicode.txt', 7)]:
     with Worker(other / name) as worker:
         assert len(worker.info['book']['chapters']) == n, worker.info

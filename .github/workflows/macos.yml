@@ -9,7 +9,7 @@ permissions:
 jobs:
   viewer:
     name: Build and test Meteor View
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +25,8 @@ jobs:
             xcrun lipo "$binary" -verify_arch arm64 x86_64
           done
           codesign --verify --all-architectures --strict --deep "$app"
-          codesign -dvv "$app" 2>&1 | grep -q '^Signature=adhoc'
+          signature=$(codesign -dvv "$app" 2>&1)
+          grep -Fxq 'Signature=adhoc' <<< "$signature"
           ./check-update.sh "$app" "$app"
           "$app/Contents/MacOS/MeteorView" --thumbnail "$app/Contents/Resources/電子書/海岸來信.epub" > "$RUNNER_TEMP/reader.png"
           test -s "$RUNNER_TEMP/reader.png"
