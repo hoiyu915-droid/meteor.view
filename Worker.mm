@@ -80,7 +80,7 @@ static void offline(){
 #pragma clang diagnostic pop
     if(result!=0)throw std::runtime_error("無法啟動離線繪圖程序。");
 }
-static int run(const char*path){
+static int run(const char*path,int fontSize){
     offline();
     auto requests=std::make_shared<Requests>();
     std::thread([requests]{requests->readLoop();}).detach();
@@ -98,7 +98,7 @@ static int run(const char*path){
         };
         doc->parse();prepareFragments(*doc);doc->progress={};width=doc->width;height=doc->height;bytes=doc->file.size;
     }else{
-        media=std::make_unique<Media>(path);
+        media=std::make_unique<Media>(path,false,fontSize);
         auto size=media->size(1);width=size.width;height=size.height;bytes=media->bytes;
     }
     auto layers=svg?&doc->layers:(media->psd?&media->psd->list:nullptr);
@@ -111,6 +111,7 @@ static int run(const char*path){
            @"objects":@(svg?doc->count:0),@"nativeFragments":@(svg?doc->nativeXML.size():0),@"layers":list,@"fast":@(svg&&doc->fast),
            @"truncated":@(svg&&doc->truncated),@"pages":@(svg?1:media->pages),
            @"format":svg?@"SVG":media->format,@"animated":@(!svg&&media->animated),
+           @"book":(!svg&&media->book)?media->book->metadata():@{},
            @"printable":@(svg||!media->pdf||CGPDFDocumentAllowsPrinting(media->pdf)),
            @"copyable":@(svg||!media->pdf||CGPDFDocumentAllowsCopying(media->pdf)),
            @"seconds":@(now()-started),@"memory":@(footprint())});
@@ -125,6 +126,13 @@ static int run(const char*path){
                 if(svg)drawRequest(*doc,*requests,job.first,params);
                 else {
                     int page=std::max(1,[params[@"page"] intValue]);NSNumber *ticket=params[@"id"];
+                    if([params[@"op"] isEqual:@"reflow"]&&media->book&&media->book->canResize){
+                        int chosen=media->book->layout([params[@"font"] intValue],page);
+                        media->pages=media->book->pages();
+                        auto size=media->size(chosen);
+                        emit(@{@"event":@"page",@"w":@(size.width),@"h":@(size.height),@"page":@(chosen),
+                               @"pages":@(media->pages),@"book":media->book->metadata(),@"id":ticket});continue;
+                    }
                     if([params[@"op"] isEqual:@"page"]){
                         auto size=media->size(page);
                         emit(@{@"event":@"page",@"w":@(size.width),@"h":@(size.height),@"page":@(page),@"id":ticket});continue;
@@ -144,18 +152,18 @@ static int run(const char*path){
         }
     }
 }
-int MeteorWorker(const char *path) {
+int MeteorWorker(const char *path,int fontSize) {
     @autoreleasepool{
         @try {
-            try{return run(path);}
+            try{return run(path,fontSize);}
             catch(const std::exception&e){emit(@{@"event":@"error",@"error":asText(e.what())});return 1;}
         }@catch(NSException *e){
-            emit(@{@"event":@"error",@"error":@"系統繪圖引擎無法處理此 SVG，請嘗試重新匯出靜態版本。"});return 1;
+            emit(@{@"event":@"error",@"error":@"無法顯示此檔案，請檢查檔案格式及內容是否完整。"});return 1;
         }
     }
 }
 #ifdef WORKER_TEST
-int main(int argc,const char**argv){return argc==2?MeteorWorker(argv[1]):2;}
+int main(int argc,const char**argv){return argc==2?MeteorWorker(argv[1],28):2;}
 #endif
 
 // Thumbnail subprocesses intentionally have no navigation or document UI.
@@ -174,7 +182,7 @@ int MeteorThumbnail(const char *path){
                 w=doc->width;h=doc->height;
                 for(size_t i=0;i<doc->layers.size();++i)if(!doc->layers[i].visible)hidden.push_back(int(i));
             }else{
-                media=std::make_unique<Media>(path);
+                media=std::make_unique<Media>(path,true);
                 auto size=media->size(1);w=size.width;h=size.height;
                 if(media->pdf&&!CGPDFDocumentAllowsCopying(media->pdf))return 3;
                 if(media->psd)for(size_t i=0;i<media->psd->list.size();i++)if(!media->psd->list[i].visible)hidden.push_back(int(i));

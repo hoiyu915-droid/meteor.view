@@ -1,21 +1,29 @@
 #pragma once
 #import <ImageIO/ImageIO.h>
 #include "Photoshop.hpp"
+#include "BookLayout.hpp"
 namespace Meteor {
 struct Media {
     CGPDFDocumentRef pdf=nullptr;
     CGImageSourceRef images=nullptr;
     std::unique_ptr<PSD> psd;
+    std::unique_ptr<Reader::Book> book;
     int pages=1;uint64_t bytes=0;
     bool isPSD=false,animated=false;
     NSString *format=nil;
-    explicit Media(const char *path){
+    explicit Media(const char *path,bool thumbnail=false,int fontSize=28){
         NSURL *url=[NSURL fileURLWithFileSystemRepresentation:path isDirectory:NO relativeToURL:nil];
         NSString *ext=url.pathExtension.lowercaseString;
         struct stat info={};
         if(stat(path,&info)!=0||!S_ISREG(info.st_mode)||info.st_size<=0)
             throw std::runtime_error("無法讀取此檔案，請檢查檔案是否已下載。");
         bytes=info.st_size;format=ext.uppercaseString;
+        if(MVBookURL(url)){
+            if(!thumbnail)alarm(120);
+            book=std::make_unique<Reader::Book>(url,bytes,thumbnail,std::clamp(fontSize,16,48));
+            if(!thumbnail)alarm(0);
+            pages=book->pages();return;
+        }
         if([ext isEqual:@"pdf"]){
             pdf=CGPDFDocumentCreateWithURL((__bridge CFURLRef)url);
             if(!pdf)throw std::runtime_error("PDF 無法讀取，檔案可能不完整。");
@@ -38,6 +46,7 @@ struct Media {
     ~Media(){if(pdf)CGPDFDocumentRelease(pdf);if(images)CFRelease(images);}
     CGSize size(int page)const{
         if(page<1||page>pages)throw std::runtime_error("頁碼超出範圍。");
+        if(book)return book->size(page);
         double w=0,h=0;
         if(pdf){
             auto ref=CGPDFDocumentGetPage(pdf,page);if(!ref)throw std::runtime_error("無法讀取指定的 PDF 頁面。");
@@ -55,6 +64,7 @@ struct Media {
         return CGSizeMake(w,h);
     }
     bool draw(Pixels &pixels,int page,CGRect region,const std::vector<int>&hidden,const Feedback &feedback){
+        if(book){book->draw(pixels.ctx,page,region,pixels.w,pixels.h);return true;}
         auto actual=size(page);double w=actual.width,h=actual.height;
         auto ctx=pixels.ctx;
         if(psd&&!psd->list.empty()&&!psd->isDefault(hidden))return psd->draw(pixels,region,hidden,feedback);

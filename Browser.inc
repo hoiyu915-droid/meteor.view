@@ -63,7 +63,7 @@
 - (void)toggleBrowser:(id)sender{if(_browsing)[self hideBrowser];else [self showBrowserAt:nil];}
 - (void)chooseFolder:(id)sender{
     NSOpenPanel *panel=NSOpenPanel.openPanel;panel.canChooseDirectories=YES;panel.canChooseFiles=NO;
-    panel.allowsMultipleSelection=NO;panel.canCreateDirectories=NO;panel.prompt=@"瀏覽";panel.message=@"選擇圖片或 PDF 所在的資料夾";
+    panel.allowsMultipleSelection=NO;panel.canCreateDirectories=NO;panel.prompt=@"瀏覽";panel.message=@"選擇圖片、PDF 或電子書所在的資料夾";
     NSURL *dir=_browsing?_browser.directory:_current.url.URLByDeletingLastPathComponent;
     if(dir&&![dir.path hasPrefix:NSBundle.mainBundle.bundlePath])panel.directoryURL=dir;
     [panel beginSheetModalForWindow:_window completionHandler:^(NSModalResponse response){

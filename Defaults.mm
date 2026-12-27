@@ -16,9 +16,19 @@ NSArray<NSDictionary*> *MVTypes(void){
     });
     return types;
 }
-NSArray<UTType*> *MVContentTypes(){return [MVTypes() valueForKey:@"type"];}
+// Keep the bulk "set as default" action limited to images and PDF. Opening
+// a book must not claim plain-text files or replace a preferred reader.
+NSArray<UTType*> *MVContentTypes(){
+    NSMutableArray *types=[[MVTypes() valueForKey:@"type"] mutableCopy];
+    for(NSString *ext in MVBookExtensions()){
+        UTType *kind=[UTType typeWithFilenameExtension:ext];
+        if(kind&&![types containsObject:kind])[types addObject:kind];
+    }
+    return types;
+}
 BOOL MVSupported(NSURL *url){
     if(!url.fileURL)return NO;
+    if(MVBookURL(url))return YES;
     NSString *ext=url.pathExtension.lowercaseString;
     for(NSDictionary *r in MVTypes())if([r[@"ext"] containsObject:ext])return YES;
     return NO;

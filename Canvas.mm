@@ -52,7 +52,7 @@ static void drawPixels(NSImage *img,NSRect destination) {
 - (void)sync{
     _openButton.hidden=_sampleButton.hidden=_document!=nil;
     _openButton.target=_sampleButton.target=_retryButton.target=_owner;_retryButton.hidden=!_document.failure;
-    [self setAccessibilityLabel:_document?(_document.url.lastPathComponent?:@"圖片"):@"開啟圖片或 PDF"];
+    [self setAccessibilityLabel:_document?(_document.url.lastPathComponent?:@"圖片"):@"開啟圖片、PDF 或電子書"];
     [self.window invalidateCursorRectsForView:self];
     self.needsDisplay=YES;
 }
@@ -119,7 +119,7 @@ static void drawPixels(NSImage *img,NSRect destination) {
     else [self zoomTo:MAX(1,[self fitValue]*2.5) around:[self convertPoint:event.locationInWindow fromView:nil]];
 }
 - (BOOL)allowsPageSwipe{
-    return _document.ready&&_document.pdf&&_document.pages>1&&_document.scale<=[self fitValue]*1.02;
+    return _document.ready&&_document.paged&&_document.pages>1&&_document.scale<=[self fitValue]*1.02;
 }
 - (void)resetPageGesture{
     _pageDX=_pageDrift=0;_trackingGesture=NO;_ignoreGesture=NO;_lastScrollTime=_lastFlipTime=0;
@@ -196,7 +196,7 @@ static void drawPixels(NSImage *img,NSRect destination) {
         case 123:case 124:{
             BOOL next=event.keyCode==124;
             if(event.modifierFlags&NSEventModifierFlagShift)[self panBy:NSMakePoint(next?-68:68,0)];
-            else if(_document.pdf){
+            else if(_document.paged){
                 if(next)[_owner pageNext:nil];else [_owner pageBack:nil];
             }else if(next)[_owner nextImage:nil];else [_owner previousImage:nil];
             return;
@@ -235,7 +235,7 @@ static void drawPixels(NSImage *img,NSRect destination) {
         [(dark?MVRGB(0x222426):MVRGB(0xf7f8f9)) setFill];NSRectFill(b);
         NSImage *icon=NSApp.applicationIconImage;
         [icon drawInRect:NSMakeRect(x-57,y-151,114,114) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:nil];
-        centered(@"將圖片、PDF 或資料夾拖到這裡",NSMakeRect(10,y-29,NSWidth(b)-20,36),23,NSFontWeightSemibold,NSColor.labelColor);
+        centered(@"將圖片、PDF、電子書或資料夾拖到這裡",NSMakeRect(10,y-29,NSWidth(b)-20,36),23,NSFontWeightSemibold,NSColor.labelColor);
         centered(@"支援分頁檢視大型 SVG、PSD 和常用圖片格式",NSMakeRect(8,y+9,NSWidth(b)-16,28),13,NSFontWeightRegular,NSColor.secondaryLabelColor);
     }else if(d.failure||(!d.overview&&!d.detail)){
         NSImage *icon=MVSymbol(d.failure?@"exclamationmark.triangle":@"doc.richtext",34);

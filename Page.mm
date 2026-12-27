@@ -21,8 +21,22 @@ static NSSize MVSizeForRect(NSRect r,double scale,double maximum,double area){
 @end
 @implementation MVPage
 - (BOOL)pdf{return [_url.pathExtension.lowercaseString isEqual:@"pdf"]||[_info[@"format"] isEqual:@"PDF"];}
+- (BOOL)book{return MVBookURL(_url);}
+- (BOOL)paged{return self.pdf||self.book;}
+- (NSArray<NSDictionary*>*)chapters{return _info[@"book"][@"chapters"]?:@[];}
+- (BOOL)hasSidebar{return _layers.count>0||self.chapters.count>0;}
+- (NSInteger)chapterIndex{
+    NSInteger index=0;
+    for(NSDictionary *row in self.chapters){
+        if([row[@"page"] integerValue]>_page)break;
+        index++;
+    }
+    return MAX(0,index-1);
+}
 - (instancetype)initWithURL:(NSURL*)url owner:(MVApp*)owner {
     if((self=[super init])){
+        _bookPoint=owner.testing?28:[NSUserDefaults.standardUserDefaults integerForKey:@"ReadingPoint"];
+        if(_bookPoint<16||_bookPoint>48)_bookPoint=28;
         _url=url;_owner=owner;_fit=YES;_scale=1;_solo=-1;_page=_pages=1;
         _recentViews=[NSMutableArray array];_hidden=[NSMutableIndexSet indexSet];_collapsed=[NSMutableIndexSet indexSet];
         _layers=@[];_status=@"等待開啟";_purpose=@"";
@@ -35,7 +49,7 @@ static NSSize MVSizeForRect(NSRect r,double scale,double maximum,double area){
     _started=YES;_loading=YES;_busy=YES;_firstLoad=YES;_ready=NO;
     _failure=nil;_progress=0;_status=@"正在讀取檔案…";
     NSTask *task=[NSTask new];task.executableURL=NSBundle.mainBundle.executableURL;
-    task.arguments=@[@"--worker",_url.path];
+    task.arguments=self.book?@[@"--worker",_url.path,@(_bookPoint).stringValue]:@[@"--worker",_url.path];
     NSPipe *inPipe=NSPipe.pipe,*outPipe=NSPipe.pipe;
     task.standardInput=inPipe;task.standardOutput=outPipe;
     task.standardError=NSFileHandle.fileHandleWithNullDevice;
@@ -165,6 +179,13 @@ static NSSize MVSizeForRect(NSRect r,double scale,double maximum,double area){
     _busy=YES;_awaitingPage=YES;_status=@"正在翻頁…";
     [self send:@{@"op":@"page",@"id":@(++_ticket),@"page":@(page)}];
 }
+- (void)chooseBookPoint:(NSInteger)point{
+    if(!_ready||_awaitingPage||_outputHandler||![_info[@"book"][@"reflow"] boolValue])return;
+    point=MAX(16,MIN(48,point));if(point==_bookPoint)return;
+    _busy=YES;_awaitingPage=YES;_status=@"正在重新排版…";
+    [self send:@{@"op":@"reflow",@"id":@(++_ticket),@"font":@(point),@"page":@(_page)}];
+    [_owner pageChanged:self structure:NO];
+}
 - (NSArray*)hiddenIDs{
     NSMutableArray *ids=[NSMutableArray array];[_hidden enumerateIndexesUsingBlock:^(NSUInteger idx,BOOL *stop){[ids addObject:@(idx)];}];return ids;
 }
@@ -181,13 +202,13 @@ static NSSize MVSizeForRect(NSRect r,double scale,double maximum,double area){
     NSRect rect=MVDocRect(_size);
     double maxSize=_owner.current==self?MIN(3200.,MAX(1800.,MAX(NSWidth(_owner.canvas.bounds),NSHeight(_owner.canvas.bounds))*_owner.window.backingScaleFactor)):1600;
     double density=maxSize/MAX(_size.width,_size.height);
-    if(![@[@"PDF",@"SVG"] containsObject:_info[@"format"]])density=MIN(1.,density);
+    if(![_info[@"book"][@"reflow"] boolValue]&&![@[@"PDF",@"SVG"] containsObject:_info[@"format"]])density=MIN(1.,density);
     NSSize s=MVSizeForRect(rect,density,maxSize,6800000.);
     _needOverview=NO;[self render:@"overview" rect:rect dimensions:s draft:_overview==nil];
 }
 - (void)requestDetail:(NSRect)rect density:(double)scale {
     if(!_ready||_outputHandler||_awaitingPage||NSIsEmptyRect(rect))return;
-    if(![@[@"PDF",@"SVG"] containsObject:_info[@"format"]])scale=MIN(1.,scale);
+    if(![_info[@"book"][@"reflow"] boolValue]&&![@[@"PDF",@"SVG"] containsObject:_info[@"format"]])scale=MIN(1.,scale);
     if(_overview&&!_draft&&_overviewScale>=scale*.965){_detail=nil;_detailScale=0;return;}
     if(_detail&&NSContainsRect(_detailRect,rect)&&_detailScale>=scale*.96)return;
     NSRect larger=NSIntersectionRect(MVDocRect(_size),NSInsetRect(rect,-NSWidth(rect)*.15,-NSHeight(rect)*.15));
@@ -218,7 +239,16 @@ static NSSize MVSizeForRect(NSRect r,double scale,double maximum,double area){
     if([event isEqual:@"ready"]||[event isEqual:@"page"]){
         if([event isEqual:@"ready"]){
             _info=msg;_layers=msg[@"layers"];_pages=MAX(1,[msg[@"pages"] integerValue]);_page=1;[self setOriginalLayers];
-        }else _page=[msg[@"page"] integerValue];
+        }else {
+            _page=[msg[@"page"] integerValue];
+            if(msg[@"book"]){
+                NSMutableDictionary *metadata=[_info mutableCopy];
+                metadata[@"book"]=msg[@"book"];metadata[@"pages"]=msg[@"pages"];_info=metadata;
+                _pages=MAX(1,[msg[@"pages"] integerValue]);_bookPoint=[msg[@"book"][@"fontSize"] integerValue];
+                if(!_owner.testing)[NSUserDefaults.standardUserDefaults setInteger:_bookPoint forKey:@"ReadingPoint"];
+                [_recentViews removeAllObjects];
+            }
+        }
         _awaitingPage=NO;_loading=NO;_ready=YES;_fit=YES;_overview=nil;_detail=nil;
         _overviewScale=_detailScale=0;_draft=NO;
         _size=NSMakeSize([msg[@"w"] doubleValue],[msg[@"h"] doubleValue]);_center=NSMakePoint(_size.width/2,_size.height/2);

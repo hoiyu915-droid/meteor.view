@@ -178,6 +178,7 @@
     [self add:file title:@"瀏覽範例圖庫" action:@selector(showDemo:) key:@"" mods:0];
     _recentMenu=[self sub:@"最近開啟" parent:file];[self recents];
     [self add:file title:@"開啟分層範例" action:@selector(sample:) key:@"" mods:0];
+    [self add:file title:@"開啟電子書範例" action:@selector(sampleBook:) key:@"" mods:0];
     [self add:file title:@"重新載入" action:@selector(retry:) key:@"r" mods:cmd];
     [self add:file title:@"用原本的程式開啟" action:@selector(openOriginal:) key:@"o" mods:cmd|opt];
     [self add:file title:@"在 Finder 顯示" action:@selector(reveal:) key:@"r" mods:cmd|shift];
@@ -209,6 +210,11 @@
     [self add:view title:@"圖層側邊欄" action:@selector(toggleSide:) key:@"l" mods:cmd|opt];
     [self add:view title:@"顯示全部圖層" action:@selector(showAll:) key:@"" mods:0];
     [self add:view title:@"還原圖層顯示" action:@selector(restoreLayers:) key:@"0" mods:cmd|opt];
+    [view addItem:NSMenuItem.separatorItem];
+    [self add:view title:@"放大書中文字" action:@selector(largerText:) key:@">" mods:cmd];
+    [self add:view title:@"縮小書中文字" action:@selector(smallerText:) key:@"<" mods:cmd];
+    [self add:view title:@"還原書籍字級" action:@selector(resetText:) key:@"" mods:0];
+    [view addItem:NSMenuItem.separatorItem];
     _backgroundMenu=[self sub:@"畫布背景" parent:view];
     for(NSString *s in @[@"白色",@"透明格紋",@"深色",@"中灰"]){
         NSInteger tag=_backgroundMenu.numberOfItems;NSMenuItem *i=[self add:_backgroundMenu title:s action:@selector(changeBackground:) key:@"" mods:0];
@@ -257,7 +263,7 @@
     if(action==@selector(pageBack:))item.title=_browsing?@"上一個資料夾":@"上一頁";
     if(action==@selector(pageNext:))item.title=_browsing?@"下一個資料夾":@"下一頁";
     if(action==@selector(retry:))item.title=_browsing?@"重新整理":@"重新載入";
-    if(action==@selector(open:)||action==@selector(openDefaults:)||action==@selector(sample:)||action==@selector(help:)||
+    if(action==@selector(open:)||action==@selector(openDefaults:)||action==@selector(sample:)||action==@selector(sampleBook:)||action==@selector(help:)||
        action==@selector(reopen:)||action==@selector(clearRecent:)||action==@selector(closeTab:))return YES;
     if(_browsing){
         if(action==@selector(pageBack:))return _browser.back.enabled;
@@ -277,7 +283,17 @@
     if(!_current.ready||_current.awaitingPage)return NO;
     if(action==@selector(pageBack:))return _current.page>1&&!_current.outputHandler;
     if(action==@selector(pageNext:))return _current.page<_current.pages&&!_current.outputHandler;
-    if(action==@selector(toggleSide:)){item.state=_sidebarShown?NSControlStateValueOn:NSControlStateValueOff;return _current.layers.count>0;}
+    if(action==@selector(toggleSide:)){
+        item.title=_current.book?@"書籍目錄":@"圖層側邊欄";
+        item.state=_sidebarShown?NSControlStateValueOn:NSControlStateValueOff;
+        return _current.hasSidebar;
+    }
+    if(action==@selector(smallerText:)||action==@selector(largerText:)||action==@selector(resetText:)){
+        if(![_current.info[@"book"][@"reflow"] boolValue]||_current.outputHandler)return NO;
+        if(action==@selector(smallerText:))return _current.bookPoint>16;
+        if(action==@selector(largerText:))return _current.bookPoint<48;
+        return _current.bookPoint!=28;
+    }
     if(action==@selector(restoreLayers:)||action==@selector(showAll:))return _current.layers.count>0&&!_current.outputHandler;
     if(action==@selector(printDocument:))return [_current.info[@"printable"] boolValue]&&!_current.outputHandler;
     if(action==@selector(export:)||action==@selector(copyPicture:))return [_current.info[@"copyable"] boolValue]&&!_current.outputHandler;
