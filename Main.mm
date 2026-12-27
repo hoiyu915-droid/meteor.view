@@ -5,7 +5,7 @@ extern int runAppTests(MVApp *app,NSString *out,NSString *fixtures);
 #endif
 int main(int argc,const char **argv){
     @autoreleasepool{
-        if(argc==3&&!strcmp(argv[1],"--worker"))return MeteorWorker(argv[2]);
+        if((argc==3||argc==4)&&!strcmp(argv[1],"--worker"))return MeteorWorker(argv[2],argc==4?atoi(argv[3]):28);
         if(argc==3&&!strcmp(argv[1],"--thumbnail"))return MeteorThumbnail(argv[2]);
         [NSApplication sharedApplication];
         if(argc>=3&&!strcmp(argv[1],"--associations")){

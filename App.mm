@@ -45,6 +45,8 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
 @property(nonatomic) NSMutableDictionary<NSString*,NSLayoutConstraint*> *toolWidths;
 @property(nonatomic) BOOL compactViewer,compactBrowser;
 @property(nonatomic) NSTextField *pageCount,*imageCount;
+@property(nonatomic) NSView *readingTools;
+@property(nonatomic) NSButton *readingSmaller,*readingSize,*readingLarger;
 @property(nonatomic) NSTimer *sharingTimer;
 @property(nonatomic) BOOL sharingControls,readingImages;
 @property(nonatomic) NSInteger imageRequest, queuedSteps;
@@ -122,7 +124,7 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
         _inLayout=NO;return;
     }
     CGFloat top=_tabs.count>0?35:0,bottom=29;
-    BOOL show=_sidebarShown&&_current.layers.count>0;
+    BOOL show=_sidebarShown&&_current.hasSidebar;
     CGFloat rail=show?(s.width<900?229:262):0;
     _side.hidden=!show;_side.frame=NSMakeRect(s.width-rail,top,MAX(rail,1),MAX(1,s.height-top-bottom));
     CGFloat left=_foldersShown?[_browser folderWidth]+1:0;
@@ -158,7 +160,7 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
         title.contentTintColor=active?NSColor.labelColor:NSColor.secondaryLabelColor;
         title.lineBreakMode=NSLineBreakByTruncatingMiddle;title.alignment=NSTextAlignmentCenter;
         title.frame=NSMakeRect(26,4,MAX(1,segment-52),26);title.toolTip=doc.url.path;
-        title.image=(doc.failure||_tabs.count>1)?MVSymbol(doc.failure?@"exclamationmark.triangle":(doc.pages>1?@"doc.on.doc":@"photo"),12):nil;
+        title.image=(doc.failure||_tabs.count>1)?MVSymbol(doc.failure?@"exclamationmark.triangle":(doc.book?@"book":(doc.pages>1?@"doc.on.doc":@"photo")),12):nil;
         title.imagePosition=NSImageLeft;title.imageScaling=NSImageScaleProportionallyDown;[tab addSubview:title];
         NSButton *close=MVButton(@"xmark",@"關閉分頁",self,@selector(closeTab:));close.image=MVSymbol(@"xmark",10);
         close.contentTintColor=NSColor.secondaryLabelColor;close.frame=NSMakeRect(4,5,23,24);close.tag=i;[tab addSubview:close];
@@ -261,8 +263,10 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
     if(!_zoomText.currentEditor)_zoomText.stringValue=loaded?MVPercent(zoom):@"—";
     for(NSControl *item in _documentControls)item.enabled=loaded;
     _folderButton.contentTintColor=_foldersShown?MVTint():NSColor.labelColor;
-    _sidebarButton.enabled=d.layers.count>0;
-    _sidebarButton.contentTintColor=_sidebarShown&&d.layers.count?MVTint():NSColor.labelColor;
+    _sidebarButton.enabled=d.hasSidebar;
+    _sidebarButton.contentTintColor=_sidebarShown&&d.hasSidebar?MVTint():NSColor.labelColor;
+    _sidebarButton.toolTip=d.book?@"顯示或隱藏書籍目錄  ⌥⌘L":@"顯示或隱藏圖層  ⌥⌘L";
+    [_sidebarButton setAccessibilityLabel:_sidebarButton.toolTip];
     _printButton.enabled=loaded&&[d.info[@"printable"] boolValue]&&!d.outputHandler;
     _exportTool.enabled=loaded&&[d.info[@"copyable"] boolValue]&&!d.outputHandler;
     [self refreshNavigation];
@@ -273,9 +277,10 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
     else if([d.info[@"animated"] boolValue])label=@"動圖 · 靜態預覽";
     else if([d.info[@"format"] isEqual:@"PSD"])label=d.layers.count?@"PSD · 可切換像素圖層":@"PSD · 合成預覽";
     else if([d.info[@"format"] isEqual:@"SVG"])label=[d.info[@"fast"] boolValue]?@"SVG · 向量檢視":@"SVG · 相容檢視";
+    else if(d.book&&d.chapters.count)label=d.chapters[d.chapterIndex][@"name"];
     else if(d.pages>1)label=[NSString stringWithFormat:@"第 %ld 頁，共 %ld 頁",(long)d.page,(long)d.pages];
     else label=d.info[@"format"]?:@"";
-    if(d.ready&&d.pdf&&d.pages>1&&!d.status.length)
+    if(d.ready&&d.paged&&d.pages>1&&!d.status.length)
         label=[label stringByAppendingString:[_canvas allowsPageSwipe]?@"    ·    雙指左右滑動翻頁":@"    ·    雙指平移，⌘0 回到整頁"];
     if(d.busy&&d.progress>.001&&d.progress<1.)label=[label stringByAppendingFormat:@"  %.0f%%",d.progress*100];
     _status.stringValue=_message?:label;_status.toolTip=_status.stringValue;
@@ -284,6 +289,8 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
         NSString *objects=[d.info[@"objects"] longLongValue]>0?[NSString stringWithFormat:@"    ·    %@ 個圖形",MVNumber([d.info[@"objects"] longLongValue])]:@"";
         _dimensions.stringValue=[NSString stringWithFormat:@"%.0f × %.0f %@    ·    %@%@",d.size.width,d.size.height,unit,
                                    MVFileSize([d.info[@"size"] longLongValue]),objects];
+        if(d.book)_dimensions.stringValue=[NSString stringWithFormat:@"%@    ·    %ld / %ld 頁    ·    %@",
+            d.info[@"format"],(long)d.page,(long)d.pages,MVFileSize([d.info[@"size"] longLongValue])];
     }else _dimensions.stringValue=d?@"":@"雙指縮放  ·  滑動平移";
     CGFloat right=MIN(410.,ceil(_dimensions.intrinsicContentSize.width)+4.);
     _dimensions.frame=NSMakeRect(w-14-right,6,right,18);
@@ -297,6 +304,7 @@ static MVPane *pane(NSInteger kind,MVApp *owner){
 #include "Navigation.inc"
 #include "Browser.inc"
 #include "Toolbar.inc"
+#include "BookSidebar.inc"
 #include "Layers.inc"
 #include "Actions.inc"
 @end

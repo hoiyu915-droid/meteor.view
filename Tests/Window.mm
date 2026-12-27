@@ -41,6 +41,7 @@ static void shot(MVApp *app,NSString *dir,NSString *name){
 #include "Browser.inc"
 #include "Navigation.inc"
 #include "Sidebar.inc"
+#include "Reading.inc"
 static int run(MVApp *app,NSString *out,NSString *base){
     [NSFileManager.defaultManager createDirectoryAtPath:out withIntermediateDirectories:YES attributes:nil error:nil];
     [app setup];[app layout];shot(app,out,@"00-empty");
@@ -84,6 +85,9 @@ static int run(MVApp *app,NSString *out,NSString *base){
     CHECK(gestureChecks(app,out)==0);
     if(!base.length)return 0;
     auto url=^(NSString *s){return [NSURL fileURLWithPath:[base stringByAppendingPathComponent:s]];};
+    if([NSFileManager.defaultManager fileExistsAtPath:url(@"Books/海岸來信.epub").path]){
+        CHECK(readingChecks(app,out,url(@"Books"))==0);
+    }
     if([NSFileManager.defaultManager fileExistsAtPath:url(@"formats/Pages.pdf").path]){
         [app toggleFolders:nil];CHECK(app.browser.hidden);
         [app showBrowserAt:url(@"formats")];CHECK(galleryWait(app,16,12,14));

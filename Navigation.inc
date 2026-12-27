@@ -7,14 +7,14 @@
 - (void)nextImage:(id)sender{[self stepImage:1];}
 - (BOOL)canStepImage:(NSInteger)delta{
     MVPage *d=_current;
-    if(!d||d.pdf||d.outputHandler||_browsing||_finishing||d.closed)return NO;
+    if(!d||d.paged||d.outputHandler||_browsing||_finishing||d.closed)return NO;
     if(!d.imageOrder)return YES;
     NSInteger pos=d.imageIndex+delta;
     return pos>=0&&pos<(NSInteger)d.imageOrder.count;
 }
 - (void)stepImage:(NSInteger)delta{
     MVPage *d=_current;
-    if(!delta||!d||_finishing||_browsing||d.closed||d.pdf||d.outputHandler)return;
+    if(!delta||!d||_finishing||_browsing||d.closed||d.paged||d.outputHandler)return;
     if(!d.imageOrder){
         _queuedSteps+=delta;
         if(_readingImages)return;
@@ -56,15 +56,15 @@
 }
 - (void)refreshNavigation{
     MVPage *d=_current;
-    BOOL images=d&&!d.pdf&&d.pages<2;
+    BOOL images=d&&!d.paged&&d.pages<2;
     BOOL visible=images||d.pages>1;
     BOOL pagesReady=d.ready&&!d.awaitingPage&&!d.outputHandler;
     _prevButton.enabled=images?[self canStepImage:-1]:(pagesReady&&d.page>1);
     _nextButton.enabled=images?[self canStepImage:1]:(pagesReady&&d.page<d.pages);
     _prevButton.action=images?@selector(previousImage:):@selector(pageBack:);
     _nextButton.action=images?@selector(nextImage:):@selector(pageNext:);
-    _prevButton.toolTip=images?@"上一張圖片  ←":(d.pdf?@"上一頁  ←":@"上一頁  Page Up");
-    _nextButton.toolTip=images?@"下一張圖片  →":(d.pdf?@"下一頁  →":@"下一頁  Page Down");
+    _prevButton.toolTip=images?@"上一張圖片  ←":(d.paged?@"上一頁  ←":@"上一頁  Page Up");
+    _nextButton.toolTip=images?@"下一張圖片  →":(d.paged?@"下一頁  →":@"下一頁  Page Down");
     [_prevButton setAccessibilityLabel:_prevButton.toolTip];[_nextButton setAccessibilityLabel:_nextButton.toolTip];
     _pageText.hidden=_pageCount.hidden=images;_imageCount.hidden=!images;
     _pageTools.hidden=!visible;

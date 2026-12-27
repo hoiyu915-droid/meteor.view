@@ -71,7 +71,7 @@ static NSArray<MVAsset*> *MVFolderFiles(NSURL *dir,NSMutableArray<NSURL*> *dirs,
 }
 static NSArray<NSURL*> *MVImageFiles(NSArray<MVAsset*> *assets){
     NSMutableArray<NSURL*> *images=[NSMutableArray arrayWithCapacity:assets.count];
-    for(MVAsset *asset in assets)if(!asset.cloud&&![asset.type isEqual:@"PDF"])[images addObject:asset.url];
+    for(MVAsset *asset in assets)if(!asset.cloud&&!MVBookURL(asset.url)&&![asset.type isEqual:@"PDF"])[images addObject:asset.url];
     return [images copy];
 }
 void MVReadImages(NSURL *dir,void (^finish)(NSArray<NSURL*>*,NSError*)){
@@ -414,6 +414,7 @@ static void titleLine(NSString *s,NSRect area,NSFont *font,NSColor *color,NSLine
     _sort=[[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];_filter=[[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     [_sort addItemsWithTitles:@[@"按名稱",@"最新修改",@"最大檔案",@"按格式"]];
     [_filter addItemWithTitle:@"所有格式"];for(NSDictionary *type in MVTypes())[_filter addItemWithTitle:[type[@"label"] isEqual:@"Photoshop PSD"]?@"PSD":type[@"label"]];
+    for(NSString *ext in MVBookExtensions())[_filter addItemWithTitle:ext.uppercaseString];
     _sort.toolTip=@"檔案排序";_filter.toolTip=@"篩選檔案格式";[_sort setAccessibilityLabel:_sort.toolTip];[_filter setAccessibilityLabel:_filter.toolTip];
     for(NSPopUpButton *button in @[_sort,_filter]){button.target=self;button.action=@selector(updateResults:);button.font=[NSFont systemFontOfSize:12];}
     _status=MVLabel(@"",11.5,NSFontWeightRegular);_status.textColor=NSColor.secondaryLabelColor;
@@ -684,7 +685,7 @@ static void titleLine(NSString *s,NSRect area,NSFont *font,NSColor *color,NSLine
 - (void)updateSummary{
     BOOL empty=!_displayed.count;_emptyIcon.hidden=_empty.hidden=_foldersOnly||!empty;
     if(empty)_empty.stringValue=_problem?:(_scanning?@"正在讀取資料夾…":(_assets.count?@"沒有符合條件的檔案":
-        (_selectedFolder.children.count?@"這層沒有可預覽的檔案\n請在左邊選擇子資料夾":@"這個資料夾沒有支援的圖片或 PDF")));
+        (_selectedFolder.children.count?@"這層沒有可預覽的檔案\n請在左邊選擇子資料夾":@"這個資料夾沒有支援的圖片、PDF 或電子書")));
     NSUInteger n=_grid.selectionIndexPaths.count;
     NSString *count=_displayed.count==_assets.count?[NSString stringWithFormat:@"%@ 個檔案",MVNumber(_assets.count)]:
         [NSString stringWithFormat:@"%@ / %@ 個檔案",MVNumber(_displayed.count),MVNumber(_assets.count)];

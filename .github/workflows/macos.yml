@@ -1,0 +1,35 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  viewer:
+    name: Build and test Meteor View
+    # Exercise the Intel slice here. The release build must contain both architectures.
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build a clean, universal app
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./build.sh "$RUNNER_TEMP/release"
+          app="$RUNNER_TEMP/release/Meteor View.app"
+          for binary in "$app/Contents/MacOS/MeteorView" "$app/Contents/Frameworks/libmobi.dylib"; do
+            xcrun lipo "$binary" -verify_arch arm64 x86_64
+          done
+          codesign --verify --all-architectures --strict --deep "$app"
+          signature=$(codesign -dvv "$app" 2>&1)
+          grep -Fxq 'Signature=adhoc' <<< "$signature"
+          ./check-update.sh "$app" "$app"
+          "$app/Contents/MacOS/MeteorView" --thumbnail "$app/Contents/Resources/電子書/海岸來信.epub" > "$RUNNER_TEMP/reader.png"
+          test -s "$RUNNER_TEMP/reader.png"
+      - name: Run offline reader, viewer and AppKit tests
+        run: ./Tests/run.sh

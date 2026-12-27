@@ -9,8 +9,8 @@
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundleDevelopmentRegion</key><string>zh-Hant</string>
 <key>CFBundleLocalizations</key><array><string>zh-Hant</string><string>zh-HK</string><string>zh-TW</string></array>
-<key>CFBundleShortVersionString</key><string>1.3.0</string>
-<key>CFBundleVersion</key><string>130</string>
+<key>CFBundleShortVersionString</key><string>1.4.0</string>
+<key>CFBundleVersion</key><string>140</string>
 <key>CFBundleIconFile</key><string>MeteorView.icns</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -42,6 +42,93 @@
 <string>public.tiff</string><string>public.avif</string><string>org.webmproject.webp</string>
 <string>com.compuserve.gif</string><string>com.microsoft.bmp</string>
 </array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>EPUB</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>org.idpf.epub-container</string></array>
+<key>CFBundleTypeExtensions</key><array><string>epub</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>純文字</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>public.plain-text</string></array>
+<key>CFBundleTypeExtensions</key><array><string>txt</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>FictionBook</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>org.fb2.fictionbook</string></array>
+<key>CFBundleTypeExtensions</key><array><string>fb2</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>漫畫 ZIP</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>org.idpf.comicbook-zip</string></array>
+<key>CFBundleTypeExtensions</key><array><string>cbz</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>漫畫 RAR</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>org.idpf.comicbook-rar</string></array>
+<key>CFBundleTypeExtensions</key><array><string>cbr</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>Kindle MOBI</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.amazon.mobi</string></array>
+<key>CFBundleTypeExtensions</key><array><string>mobi</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>Kindle AZW</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.amazon.azw</string></array>
+<key>CFBundleTypeExtensions</key><array><string>azw</string></array>
+</dict>
+<dict>
+<key>CFBundleTypeName</key><string>Kindle AZW3</string>
+<key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.amazon.azw3</string></array>
+<key>CFBundleTypeExtensions</key><array><string>azw3</string></array>
+</dict>
+</array>
+<key>UTImportedTypeDeclarations</key>
+<array>
+<dict>
+<key>UTTypeIdentifier</key><string>org.fb2.fictionbook</string>
+<key>UTTypeDescription</key><string>FictionBook</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>fb2</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>org.idpf.comicbook-zip</string>
+<key>UTTypeDescription</key><string>漫畫 ZIP</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>cbz</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>org.idpf.comicbook-rar</string>
+<key>UTTypeDescription</key><string>漫畫 RAR</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>cbr</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.amazon.mobi</string>
+<key>UTTypeDescription</key><string>Kindle MOBI</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>mobi</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.amazon.azw</string>
+<key>UTTypeDescription</key><string>Kindle AZW</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>azw</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.amazon.azw3</string>
+<key>UTTypeDescription</key><string>Kindle AZW3</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>azw3</string></array></dict>
 </dict>
 </array>
 </dict></plist>

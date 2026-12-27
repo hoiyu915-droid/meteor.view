@@ -1,10 +1,11 @@
 #pragma once
 #import <Cocoa/Cocoa.h>
+#import "BookTypes.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <ImageIO/ImageIO.h>
 @class MVApp, MVPage, MVCanvas, MVBrowser;
 extern int MeteorThumbnail(const char *path);
-extern int MeteorWorker(const char *path);
+extern int MeteorWorker(const char *path,int fontSize);
 static const CGFloat MVMaxZoom=10000.;
 static inline CGFloat MVClamp(CGFloat v,CGFloat l,CGFloat h){return MIN(h,MAX(l,v));}
 static inline NSString *MVPercent(double zoom){
@@ -54,7 +55,10 @@ void MVAlert(NSWindow *window,NSString *headline,NSString *details);
 @interface MVPage : NSObject
 @property(nonatomic,weak) MVApp *owner;
 @property(nonatomic) NSURL *url;
-@property(nonatomic,readonly) BOOL pdf;
+@property(nonatomic,readonly) BOOL pdf,book,paged,hasSidebar;
+@property(nonatomic,readonly) NSArray<NSDictionary*> *chapters;
+@property(nonatomic,readonly) NSInteger chapterIndex;
+@property(nonatomic) NSInteger bookPoint;
 @property(nonatomic,copy) NSArray<NSURL*> *imageOrder;
 @property(nonatomic) NSInteger imageIndex;
 @property(nonatomic) BOOL fromGallery,revealOnReturn;
@@ -80,6 +84,7 @@ void MVAlert(NSWindow *window,NSString *headline,NSString *details);
 - (void)stop;
 - (void)reload;
 - (void)choosePage:(NSInteger)page;
+- (void)chooseBookPoint:(NSInteger)point;
 - (void)setOriginalLayers;
 - (BOOL)visible:(NSInteger)index;
 - (void)toggle:(NSInteger)index solo:(BOOL)solo;
@@ -156,6 +161,7 @@ void MVAlert(NSWindow *window,NSString *headline,NSString *details);
 - (void)showMessage:(NSString*)text;
 - (void)open:(id)sender;
 - (void)sample:(id)sender;
+- (void)sampleBook:(id)sender;
 - (void)retry:(id)sender;
 - (void)fit:(id)sender;
 - (void)actual:(id)sender;
@@ -166,6 +172,10 @@ void MVAlert(NSWindow *window,NSString *headline,NSString *details);
 - (void)pageBack:(id)sender;
 - (void)pageNext:(id)sender;
 - (void)toggleSide:(id)sender;
+- (void)smallerText:(id)sender;
+- (void)largerText:(id)sender;
+- (void)resetText:(id)sender;
+- (void)jumpChapter:(id)sender;
 - (void)export:(id)sender;
 - (void)printDocument:(id)sender;
 - (void)openBackground:(id)sender;

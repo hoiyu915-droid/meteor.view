@@ -23,14 +23,19 @@
     _layerTip.lineBreakMode=NSLineBreakByWordWrapping;_layerTip.cell.wraps=YES;
     _infoLabel=MVLabel(@"",11.5,NSFontWeightMedium);_infoLabel.textColor=NSColor.secondaryLabelColor;
     for(NSView *v in @[_sideTitle,_layerCount,_resetButton,_showAllButton,_search,_layerScroll,_layerTip,_infoLabel])[_sideBody addSubview:v];
+    [self setupReadingTools];
 }
 - (void)layoutSidebar{
     CGFloat w=NSWidth(_sideBody.bounds),h=NSHeight(_sideBody.bounds);if(w<150)return;
     _sideTitle.frame=NSMakeRect(16,15,65,24);_layerCount.frame=NSMakeRect(68,17,w-150,19);
     _showAllButton.frame=NSMakeRect(w-74,9,30,32);_resetButton.frame=NSMakeRect(w-40,9,30,32);
-    BOOL searchable=_current.layers.count>7;
-    _search.hidden=!searchable;_search.frame=NSMakeRect(12,48,w-24,24);
-    CGFloat top=searchable?85:49;_layerScroll.frame=NSMakeRect(6,top,w-12,MAX(10,h-top-86));
+    BOOL book=_current.book;
+    BOOL searchable=book?_current.chapters.count>5:_current.layers.count>7;
+    CGFloat start=book&&!_readingTools.hidden?85:48;
+    [self layoutReadingTools:w];
+    if(book)_layerCount.frame=NSMakeRect(76,17,w-94,19);
+    _search.hidden=!searchable;_search.frame=NSMakeRect(12,start,w-24,24);
+    CGFloat top=start+(searchable?37:1);_layerScroll.frame=NSMakeRect(6,top,w-12,MAX(10,h-top-86));
     CGFloat tw=MAX(80,_layerScroll.contentSize.width);
     [_table.tableColumns.firstObject setWidth:tw];
     [_table setFrameSize:NSMakeSize(tw,MAX(_layerScroll.contentSize.height,_rows.count*35))];
@@ -38,6 +43,9 @@
 }
 - (void)refreshSidebar{
     if(!_table)return;
+    if(_current.book&&_current.chapters.count){[self refreshBookSidebar];return;}
+    _readingTools.hidden=YES;_resetButton.hidden=_showAllButton.hidden=NO;
+    _search.placeholderString=@"搜尋圖層";_sideTitle.stringValue=@"圖層";_infoLabel.toolTip=nil;
     NSString *keyword=_search.stringValue;
     NSArray *layers=_current.layers?:@[];
     NSMutableArray *visible=[NSMutableArray array];
@@ -68,6 +76,7 @@
 - (BOOL)tableView:(NSTableView*)table shouldSelectRow:(NSInteger)row{return NO;}
 - (NSView*)tableView:(NSTableView*)table viewForTableColumn:(NSTableColumn*)column row:(NSInteger)i{
     if(i<0||i>=(NSInteger)_rows.count)return nil;
+    if(_current.book&&_current.chapters.count)return [self chapterCell:_rows[i] width:column.width];
     NSDictionary *r=_rows[i];NSInteger index=[r[@"index"] integerValue];BOOL shown=[_current visible:index];
     BOOL group=[r[@"group"] boolValue],solo=_current.solo==index,fold=[_current.collapsed containsIndex:index];
     CGFloat w=column.width;NSTableCellView *line=[[NSTableCellView alloc] initWithFrame:NSMakeRect(0,0,w,33)];
@@ -99,7 +108,7 @@
 }
 - (void)controlTextDidChange:(NSNotification*)n{if(n.object==_search)[self refreshSidebar];}
 - (void)toggleSide:(id)sender{
-    if(!_current.layers.count)return;
+    if(!_current.hasSidebar)return;
     _sidebarShown=!_sidebarShown;if(!_testing)[NSUserDefaults.standardUserDefaults setBool:!_sidebarShown forKey:@"HideSide"];
     [self layout];[self refreshSidebar];[_window makeFirstResponder:_canvas];
 }

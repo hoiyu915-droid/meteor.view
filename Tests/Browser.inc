@@ -96,7 +96,7 @@ static int stressBrowser(MVApp *app,NSString *out){
         CHECK([asset writeToURL:[root URLByAppendingPathComponent:name] atomically:NO]);
     }
     CHECK([asset writeToURL:[root URLByAppendingPathComponent:@".hidden.svg"] atomically:NO]);
-    CHECK([asset writeToURL:[root URLByAppendingPathComponent:@"skip.txt"] atomically:NO]);
+    CHECK([asset writeToURL:[root URLByAppendingPathComponent:@"skip.bin"] atomically:NO]);
     CHECK([asset writeToURL:[sub URLByAppendingPathComponent:@"Sub.svg"] atomically:NO]);
     [app showBrowserAt:root];MVBrowser *browser=app.browser;CHECK(galleryWait(app,360,8,12));
     CHECK(browser.readyCount<32&&browser.grid.visibleItems.count<32);

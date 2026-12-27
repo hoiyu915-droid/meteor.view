@@ -1,7 +1,7 @@
 - (void)open:(id)sender{
     NSOpenPanel *panel=NSOpenPanel.openPanel;
     panel.allowedContentTypes=MVContentTypes();panel.canChooseDirectories=NO;panel.allowsMultipleSelection=YES;
-    panel.prompt=@"開啟";panel.message=@"選擇一個或多個圖片檔或 PDF";
+    panel.prompt=@"開啟";panel.message=@"選擇一個或多個圖片檔、PDF 或電子書";
     [panel beginSheetModalForWindow:_window completionHandler:^(NSModalResponse response){
         if(response==NSModalResponseOK)[self openURLs:panel.URLs];
     }];
@@ -10,6 +10,10 @@
 - (void)reopen:(NSMenuItem*)sender{if(sender.representedObject)[self openURLs:@[sender.representedObject]];}
 - (void)sample:(id)sender{
     NSURL *url=[NSBundle.mainBundle URLForResource:@"潮汐" withExtension:@"svg"];
+    if(url)[self openURLs:@[url]];
+}
+- (void)sampleBook:(id)sender{
+    NSURL *url=[NSBundle.mainBundle URLForResource:@"海岸來信" withExtension:@"epub" subdirectory:@"電子書"];
     if(url)[self openURLs:@[url]];
 }
 - (void)retry:(id)sender{
@@ -92,7 +96,7 @@
     NSString *stem=d.url.lastPathComponent.stringByDeletingPathExtension;
     if(d.pages>1)stem=[stem stringByAppendingFormat:@"-%ld",(long)d.page];
     save.nameFieldStringValue=[stem stringByAppendingString:@"-匯出.png"];
-    save.title=@"匯出可見圖層";save.prompt=@"匯出";
+    save.title=d.book?@"匯出目前頁面":@"匯出可見圖層";save.prompt=@"匯出";
     NSView *line=[[NSView alloc] initWithFrame:NSMakeRect(0,0,404,54)];
     NSTextField *hint=MVLabel(@"輸出尺寸",13,NSFontWeightRegular);hint.frame=NSMakeRect(7,22,80,21);[line addSubview:hint];
     NSPopUpButton *sizes=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(89,17,300,30) pullsDown:NO];
@@ -140,7 +144,7 @@
     MVPage *d=_current;
     if(!d.ready||d.outputHandler||![d.info[@"printable"] boolValue])return;
     if([d.info[@"format"] isEqual:@"PDF"]){MVPrintPDF(d.url,_window);return;}
-    double maxEdge=[d.info[@"format"] isEqual:@"SVG"]?3600.:MIN(4096.,MAX(d.size.width,d.size.height));
+    double maxEdge=([d.info[@"format"] isEqual:@"SVG"]||[d.info[@"book"][@"reflow"] boolValue])?3600.:MIN(4096.,MAX(d.size.width,d.size.height));
     [d outputAtSize:[self outputSize:d longest:maxEdge] handler:^(NSImage *image,NSString *err){
         if(!image){MVAlert(self.window,@"無法準備列印",err);return;}
         MVPrintImage(image,self.window);
